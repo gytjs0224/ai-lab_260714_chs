@@ -1,0 +1,292 @@
+<title>나의 일잘러 유형 테스트</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f6fa;
+    --card: #ffffff;
+    --text: #1f2430;
+    --sub: #6b7280;
+    --accent: #6c5ce7;
+    --accent2: #a29bfe;
+    --border: #e5e7eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14151c;
+      --card: #1f2129;
+      --text: #f1f2f6;
+      --sub: #9aa0ac;
+      --border: #33353f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, sans-serif;
+    padding: 24px;
+  }
+  .card {
+    width: 100%;
+    max-width: 480px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 28px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    text-align: center;
+  }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fade .35s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+
+  h1 { font-size: 22px; margin: 0 0 12px; }
+  p.desc { color: var(--sub); font-size: 14px; line-height: 1.6; margin-bottom: 28px; }
+
+  .emoji-hero { font-size: 56px; margin-bottom: 8px; }
+
+  button.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    padding: 14px 32px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform .15s ease, opacity .15s ease;
+  }
+  button.primary:hover { transform: translateY(-2px); opacity: .95; }
+  button.primary:active { transform: translateY(0); }
+
+  .progress-wrap {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 22px;
+  }
+  .dot {
+    flex: 1;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .dot.filled { background: var(--accent); }
+
+  .q-num { color: var(--accent); font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+  .q-text { font-size: 18px; font-weight: 700; margin-bottom: 22px; line-height: 1.5; }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    text-align: left;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text);
+    font-size: 14.5px;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .option:hover { border-color: var(--accent); background: rgba(108,92,231,0.07); }
+
+  .type-name { font-size: 24px; font-weight: 800; margin: 4px 0 6px; }
+  .type-tag { color: var(--accent); font-weight: 600; font-size: 13px; margin-bottom: 18px; }
+  .type-desc {
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--text);
+    background: rgba(108,92,231,0.08);
+    border-radius: 14px;
+    padding: 18px;
+    text-align: left;
+    margin-bottom: 24px;
+  }
+  .buttons-row { display: flex; gap: 10px; justify-content: center; }
+  button.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 24px;
+    font-size: 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  button.secondary:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+
+<div class="card">
+
+  <!-- 시작 화면 -->
+  <div class="screen active" id="screen-start">
+    <div class="emoji-hero">🧭</div>
+    <h1>나의 일잘러 유형 테스트</h1>
+    <p class="desc">
+      나는 일할 때 어떤 스타일일까?<br>
+      5개의 질문에 답하면 나의 업무 스타일 유형을 알려드려요.
+    </p>
+    <button class="primary" onclick="startTest()">테스트 시작하기</button>
+  </div>
+
+  <!-- 질문 화면 -->
+  <div class="screen" id="screen-quiz">
+    <div class="progress-wrap" id="progress-wrap"></div>
+    <div class="q-num" id="q-num"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="q-options"></div>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div class="screen" id="screen-result">
+    <div class="emoji-hero" id="result-emoji"></div>
+    <div class="type-tag">당신의 일잘러 유형은</div>
+    <div class="type-name" id="result-name"></div>
+    <div class="type-desc" id="result-desc"></div>
+    <div class="buttons-row">
+      <button class="secondary" onclick="restartTest()">다시 하기</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const questions = [
+    {
+      text: "새로운 프로젝트를 시작할 때, 당신은?",
+      options: [
+        { label: "먼저 전체 계획과 일정표부터 세운다", type: "strategist" },
+        { label: "일단 작은 것부터 바로 시작해본다", type: "executor" },
+        { label: "팀원들과 회의를 잡아 의견부터 모은다", type: "collaborator" },
+        { label: "색다른 접근법이 없을지 브레인스토밍한다", type: "innovator" },
+      ],
+    },
+    {
+      text: "업무 중 예상치 못한 문제가 생겼을 때?",
+      options: [
+        { label: "원인을 분석하고 재발 방지 대책을 세운다", type: "strategist" },
+        { label: "일단 빠르게 해결책을 실행에 옮긴다", type: "executor" },
+        { label: "관련된 사람들에게 바로 공유하고 도움을 구한다", type: "collaborator" },
+        { label: "기존과 다른 창의적인 해결 방법을 찾아본다", type: "innovator" },
+      ],
+    },
+    {
+      text: "마감이 임박했을 때 당신의 모습은?",
+      options: [
+        { label: "우선순위를 재정비해서 체계적으로 처리한다", type: "strategist" },
+        { label: "밤을 새워서라도 일단 끝내고 본다", type: "executor" },
+        { label: "팀원들과 업무를 나눠서 함께 처리한다", type: "collaborator" },
+        { label: "더 효율적인 방법이 없을지 마지막까지 고민한다", type: "innovator" },
+      ],
+    },
+    {
+      text: "동료가 갑자기 도움을 요청하면?",
+      options: [
+        { label: "정확히 무엇이 필요한지부터 파악한다", type: "strategist" },
+        { label: "바로 손을 걷어붙이고 도와준다", type: "executor" },
+        { label: "함께 고민하며 대화로 풀어간다", type: "collaborator" },
+        { label: "새로운 관점에서 아이디어를 제안한다", type: "innovator" },
+      ],
+    },
+    {
+      text: "회의에서 당신이 주로 맡는 역할은?",
+      options: [
+        { label: "안건을 정리하고 결론을 이끌어낸다", type: "strategist" },
+        { label: "실행 가능한 액션 아이템을 바로 정한다", type: "executor" },
+        { label: "분위기를 조율하고 의견을 모은다", type: "collaborator" },
+        { label: "예상치 못한 신선한 제안을 던진다", type: "innovator" },
+      ],
+    },
+  ];
+
+  const results = {
+    strategist: {
+      emoji: "🎯",
+      name: "전략가형",
+      desc: "당신은 큰 그림을 먼저 그리고 체계적으로 일을 풀어가는 사람이에요. 계획과 우선순위가 명확할 때 가장 안정적으로 성과를 냅니다. 다만 완벽한 계획을 기다리다 시작이 늦어지지 않도록, 가끔은 60%만 준비되어도 움직이는 연습이 도움이 될 수 있어요."
+    },
+    executor: {
+      emoji: "🚀",
+      name: "실행가형",
+      desc: "생각보다 행동이 빠른 당신은 일단 부딪히며 배우는 타입이에요. 빠른 실행력으로 팀의 속도를 끌어올리는 존재입니다. 다만 속도만큼 방향 점검도 챙긴다면, 같은 노력으로 더 큰 임팩트를 만들 수 있어요."
+    },
+    collaborator: {
+      emoji: "🤝",
+      name: "협업왕형",
+      desc: "혼자보다 함께할 때 시너지를 내는 사람이에요. 사람과 사람을 연결하고 팀의 분위기를 조율하는 데 강점이 있습니다. 다만 모두의 의견을 담으려다 결정이 늦어질 수 있으니, 때로는 스스로 기준을 정해 밀어붙이는 것도 필요해요."
+    },
+    innovator: {
+      emoji: "💡",
+      name: "아이디어뱅크형",
+      desc: "고정관념을 깨는 발상으로 팀에 신선한 자극을 주는 사람이에요. 남들이 못 보는 각도에서 문제를 바라보는 능력이 있습니다. 다만 아이디어가 실행으로 이어지도록, 하나를 끝까지 완성해보는 경험을 쌓으면 더 큰 힘을 발휘할 수 있어요."
+    },
+  };
+
+  let currentQuestion = 0;
+  let scores = { strategist: 0, executor: 0, collaborator: 0, innovator: 0 };
+
+  function show(screenId) {
+    document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+    document.getElementById(screenId).classList.add("active");
+  }
+
+  function startTest() {
+    currentQuestion = 0;
+    scores = { strategist: 0, executor: 0, collaborator: 0, innovator: 0 };
+    show("screen-quiz");
+    renderQuestion();
+  }
+
+  function renderProgress() {
+    const wrap = document.getElementById("progress-wrap");
+    wrap.innerHTML = "";
+    questions.forEach((_, i) => {
+      const dot = document.createElement("div");
+      dot.className = "dot" + (i <= currentQuestion ? " filled" : "");
+      wrap.appendChild(dot);
+    });
+  }
+
+  function renderQuestion() {
+    renderProgress();
+    const q = questions[currentQuestion];
+    document.getElementById("q-num").textContent = `Q${currentQuestion + 1}. / ${questions.length}`;
+    document.getElementById("q-text").textContent = q.text;
+    const optionsEl = document.getElementById("q-options");
+    optionsEl.innerHTML = "";
+    q.options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "option";
+      btn.textContent = opt.label;
+      btn.onclick = () => selectAnswer(opt.type);
+      optionsEl.appendChild(btn);
+    });
+  }
+
+  function selectAnswer(type) {
+    scores[type]++;
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    const topType = Object.keys(scores).reduce((a, b) => (scores[b] > scores[a] ? b : a));
+    const result = results[topType];
+    document.getElementById("result-emoji").textContent = result.emoji;
+    document.getElementById("result-name").textContent = result.name;
+    document.getElementById("result-desc").textContent = result.desc;
+    show("screen-result");
+  }
+
+  function restartTest() {
+    show("screen-start");
+  }
+</script>
